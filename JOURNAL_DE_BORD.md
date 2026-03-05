@@ -7,7 +7,7 @@ de manière régulière l'avancement de chacun. Il est préférable qu'il soit r
 
 Le format d'une entrée est le suivant:
 
-##### Entrée n
+#### Entrée n
 **Date / Auteur:**
 
 **Objectif:**
@@ -19,7 +19,7 @@ Le format d'une entrée est le suivant:
 
 ## Journal de Bord
 
-##### Entrée 1
+#### Entrée 1
 **Date / Auteur:** 01/03/2026 / Salif
 
 **Objectif:** Rapatrier la dernière version de Physicell et tester la compatibilité avec le code d'Aymeric.
@@ -29,7 +29,7 @@ Le format d'une entrée est le suivant:
 **Conclusion:** Il sera préférable de créer un groupe sur le Gitlab, avec 2 dépôts: le projet d'Aymeric et le projet "adapté" avec la dernière version de Physicell
 
 
-##### Entrée 2
+#### Entrée 2
 **Date / Auteur:** 04/03/2026 / Salif
 
 **Objectif:** Créer le groupe et les dépôts git puis récupérer les fichiers intéressants du projet d'Aymeric.
@@ -38,7 +38,7 @@ Le format d'une entrée est le suivant:
  
 **Conclusion:** Nous allons envoyer un mail à Rémi Pannequin demain matin pour avoir les droits nécessaires, puis organiser les dépôts.
 
-##### Entrée 3
+#### Entrée 3
 **Date / Auteur:** 04/03/2026 / Salif
 
 **Objectif:** Défricher l'article Cell et déterminer les éléments importants pour comprendre la modélisation.
@@ -47,4 +47,13 @@ Le format d'une entrée est le suivant:
 
 **Conclusion:** Il faudra creuser dans les 2 sections énoncées ci-dessus, à commencer par le solveur BioFVM.
 
- 
+#### Entrée 4
+**Date / Auteur:** 05/03/2026 / Salif
+
+**Objectif:** Créer le groupe et le nouveau dépôt git à configurer proprement avec la dernière version de Physicell.
+
+**Résultat:** Groupe et dépôt avec structure de base créé.
+
+**Conclusion:** L'architecture du projet commence à être plus propre, il faut à présent inclure le code d'Aymeric, l'adapter et travailler dessus.
+En termes de documentation, il faut compléter le Makefile, organiser un wiki et éventuellement voir pour les licences.
+*Ne pas hésiter à contacter M. Pannequin en cas de soucis avec git.*

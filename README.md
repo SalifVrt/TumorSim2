@@ -11,6 +11,6 @@ Ce projet a pour but de simuler le comportement d'un sphéroïde tumoral multice
 
 
 # Contributeurs
-Encadrants du projet : BAU Laetitia, THOMASSIN Magalie, DJERMOUNE El-Hadi
+**Encadrants du projet :** BAU Laetitia, THOMASSIN Magalie, DJERMOUNE El-Hadi
 
-Étudiants en charge du projet : ,RUSSO Nicolas, VÉRET Salif
+**Étudiants en charge du projet :** ,RUSSO Nicolas, VÉRET Salif
