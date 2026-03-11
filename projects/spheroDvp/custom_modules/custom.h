@@ -90,20 +90,7 @@ void custom_function( Cell* pCell, Phenotype& phenotype , double dt );
 
 void contact_function( Cell* pMe, Phenotype& phenoMe , Cell* pOther, Phenotype& phenoOther , double dt ); 
 
-std::vector<std::string> cancer_biorobots_coloring_function( Cell* ); 
+std::vector<std::string> heterogeneity_coloring_function( Cell* );
 
-void introduce_biorobots( void ); 
-
-// cargo cells 
-
-void cargo_cell_rule( Cell* pCell, Phenotype& phenotype, double dt ); 
-void cargo_cell_phenotype_rule( Cell* pCell, Phenotype& phenotype, double dt ); 
-
-void biorobots_contact_function( Cell* pActingOn, Phenotype& pao, Cell* pAttachedTo, Phenotype& pat , double dt ); 
-
-// cancer cells 
-void tumor_cell_phenotype_with_therapy( Cell* pCell, Phenotype& phenotype, double dt ); 
-
-// worker cells 
-void worker_cell_rule( Cell* pCell, Phenotype& phenotype, double dt ); 
+void tumor_cell_phenotype_with_oncoprotein( Cell* pCell, Phenotype& phenotype, double dt ); 
 

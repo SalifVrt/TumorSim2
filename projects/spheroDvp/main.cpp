@@ -149,7 +149,7 @@ int main( int argc, char* argv[] )
 
 	// for simplicity, set a pathology coloring function 
 	
-	std::vector<std::string> (*cell_coloring_function)(Cell*) = cancer_biorobots_coloring_function; 
+	std::vector<std::string> (*cell_coloring_function)(Cell*) = heterogeneity_coloring_function; 
 	
 	sprintf( filename , "%s/initial.svg" , PhysiCell_settings.folder.c_str() ); 
 	SVG_plot( filename , microenvironment, 0.0 , PhysiCell_globals.current_time, cell_coloring_function );
@@ -174,27 +174,11 @@ int main( int argc, char* argv[] )
 	}
 	
 	// main loop 
-
-	bool therapy_introduced = false; 
-	double therapy_activation_time = parameters.doubles("therapy_activation_time"); 
 	
 	try 
 	{		
 		while( PhysiCell_globals.current_time < PhysiCell_settings.max_time + 0.1*diffusion_dt )
 		{
-			if( PhysiCell_globals.current_time > therapy_activation_time - 0.01*diffusion_dt && therapy_introduced == false )
-			{
-				std::cout << "Therapy started!" << std::endl; 
-				therapy_introduced = true; 
-				PhysiCell_settings.full_save_interval = parameters.doubles("save_interval_after_therapy_start"); // 3.0; 
-				PhysiCell_settings.SVG_save_interval = parameters.doubles("save_interval_after_therapy_start"); // 3.0; 
-				
-				PhysiCell_globals.next_full_save_time = PhysiCell_globals.current_time; 
-				PhysiCell_globals.next_SVG_save_time = PhysiCell_globals.current_time; 
-				
-				introduce_biorobots();
-			} 	
-
 			// save data if it's time. 
 			if( PhysiCell_globals.current_time > PhysiCell_globals.next_full_save_time - 0.5 * diffusion_dt )
 			{
