@@ -13,6 +13,7 @@ output/*
 # studio files
 studio/*
 studio
+studio_debug.log
 
 # venv files
 venv/*
