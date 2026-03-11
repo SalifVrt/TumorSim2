@@ -6,6 +6,9 @@ simulation
 *.exe
 *.out
 
+# weird files
+ALL_CITATIONS.txt
+
 # output folder (to ignore except .gitkeep file)
 output/*
 !output/.gitkeep
@@ -14,6 +17,11 @@ output/*
 studio/*
 studio
 studio_debug.log
+
+# project files
+
+projects/*.o
+
 
 # venv files
 venv/*
