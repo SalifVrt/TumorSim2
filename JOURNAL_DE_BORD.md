@@ -57,3 +57,21 @@ Le format d'une entrée est le suivant:
 **Conclusion:** L'architecture du projet commence à être plus propre, il faut à présent inclure le code d'Aymeric, l'adapter et travailler dessus.
 En termes de documentation, il faut compléter le Makefile, organiser un wiki et éventuellement voir pour les licences.
 *Ne pas hésiter à contacter M. Pannequin en cas de soucis avec git.*
+
+#### Entrée 5
+**Date / Auteur:** 11/03/2026 / Nicolas
+
+**Objectif:** Setup le nouveau repository avec les fichiers importants
+
+**Résultat:** Projet fonctionnel, exécutable depuis un makefile et un README documenté.
+
+**Conclusion:** Le projet est désormais une bonne base pour créer des nouveaux projets au besoin, changer des variables et optimiser le code du développement des cellules cancéreuses.
+
+#### Entrée 6
+**Date / Auteur:** 11/03/2026 / Nicolas
+
+**Objectif:** Ajouter un projet de développement de cellules cancéreuses avec l'oxygène et le glucose
+
+**Résultat:** Projet fonctionnel dans le répertoire spheroDev.
+
+**Conclusion:** Il est désormais possible d'avoir un projet que l'on lance et modifie via le fichier XML ou via l'interface Studio.
