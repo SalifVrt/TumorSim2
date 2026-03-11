@@ -10,6 +10,14 @@ simulation
 output/*
 !output/.gitkeep
 
+# studio files
+studio/*
+studio
+
+# venv files
+venv/*
+venv
+
 # physicell data
 *.mat
 *.xml.bak
