@@ -22,6 +22,15 @@ studio_debug.log
 
 projects/*.o
 
+projects/spheroDvp/output*
+
+# src files
+
+src/*.csv
+src/out
+
+# talk files
+*NI.md
 
 # venv files
 venv/*
