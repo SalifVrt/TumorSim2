@@ -66,11 +66,9 @@ def main():
         print(f"Erreur : Le fichier {BASE_XML} est introuvable.")
         return
 
-    # Charger le XML de base une seule fois
     tree = ET.parse(BASE_XML)
     root = tree.getroot()
 
-    # --- LISTE COMPLÈTE DES PARAMÈTRES (Recherche & Physique) ---
     params_to_test = [
         ("Agressivité (Onco Mean)", 'user_parameters/oncoprotein_mean'),
         ("Hétérogénéité (Onco SD)", 'user_parameters/oncoprotein_sd'),
@@ -83,9 +81,8 @@ def main():
         ("Taux de Mort", "cell_definitions/cell_definition[@name='cancer cell']/phenotype/death/model[@name='apoptosis']/death_rate"),
     ]
 
-    # Coefficients multiplicateurs
     multipliers = [0.5, 0.8, 1.0, 1.2, 1.5]
-    max_time = 1440 # 24 heures
+    max_time = 1440*2
     all_time_series = []
 
     print(f"Lancement de l'Analyse de Sensibilité Globale ({len(params_to_test) * len(multipliers)} simulations)")
