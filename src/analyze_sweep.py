@@ -15,6 +15,11 @@ def analyze_sensitivity(csv_file=None):
         return
 
     df = pd.read_csv(csv_file)
+    
+    if df.empty:
+        print("Aucune donnée trouvée.")
+        return
+    
     parameters = df['parameter'].unique()
     num_params = len(parameters)
 
@@ -25,7 +30,7 @@ def analyze_sensitivity(csv_file=None):
     fig, axes = plt.subplots(rows, cols, figsize=(15, 6 * rows))
     axes = axes.flatten()
 
-    fig.suptitle('Analyse de Sensibilité Locale (+/- 50% des valeurs de base)', fontsize=18, fontweight='bold')
+    fig.suptitle('Analyse de Sensibilité Globale', fontsize=18, fontweight='bold')
 
     for i, param in enumerate(parameters):
         param_data = df[df['parameter'] == param].sort_values(['multiplier', 'time'])
