@@ -7,7 +7,7 @@ ifeq ($(OS),Windows_NT)
 
 	HAS_CUDA := $(shell where.exe nvidia-smi 2>NUL)
 	LAUNCH_RUN = $(VENV_PYTHON) studio\bin\studio.py -e projects\$(PROJ)\$(PROJ)$(EXE_EXT) -c projects\$(PROJ)\config\PhysiCell_settings.xml
-
+	RM := cmd /c rmdir /S /Q
 else
     EXE_EXT :=
 	VENV_PYTHON = .venv/bin/python
@@ -15,6 +15,7 @@ else
 
 	HAS_CUDA := $(shell which nvidia-smi 2>/dev/null)
 	LAUNCH_RUN = $(VENV_PYTHON) studio/bin/studio.py -e projects/$(PROJ)/$(PROJ)$(EXE_EXT) -c projects/$(PROJ)/config/PhysiCell_settings.xml
+	RM := rm -rf
 endif
 
 
