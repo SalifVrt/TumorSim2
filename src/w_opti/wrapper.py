@@ -23,17 +23,33 @@ class PhysicellWrapper:
         config_dir = os.path.dirname(config_path)
         project_dir = os.path.dirname(config_dir)
         project_name = os.path.basename(project_dir)
-        binary_path = os.path.join(project_dir, project_name)
+        binary_name = project_name
+        if os.name == 'nt':
+            binary_name += ".exe"
+            
+        binary_path = os.path.join(project_dir, binary_name)
 
         if not os.path.exists(binary_path):
-            print(f"error: binary not found at {binary_path}")
-            return
+            # Try without .exe just in case, or vice-versa
+            alt_binary = project_name if os.name == 'nt' else f"{project_name}.exe"
+            alt_path = os.path.join(project_dir, alt_binary)
+            if os.path.exists(alt_path):
+                binary_path = alt_path
+                binary_name = alt_binary
+            else:
+                print(f"error: binary not found at {binary_path}")
+                return
 
         try:
             # we must run from the project directory for relative paths to work
             rel_config = os.path.relpath(config_path, project_dir)
-            print(f"executing: ./{project_name} {rel_config}")
-            subprocess.run([f"./{project_name}", rel_config], 
+            
+            # On Unix, we usually need ./ if the current directory is not in PATH
+            # On Windows, the current directory is searched by default
+            exec_cmd = binary_name if os.name == 'nt' else f"./{binary_name}"
+            
+            print(f"executing: {exec_cmd} {rel_config}")
+            subprocess.run([exec_cmd, rel_config], 
                            cwd=project_dir, check=True)
         except subprocess.CalledProcessError as e:
             print(f"simulation failed with error code: {e.returncode}")
