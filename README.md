@@ -46,4 +46,4 @@ make run
 # Contributeurs
 **Encadrants du projet :** BAU Laetitia, THOMASSIN Magalie, DJERMOUNE El-Hadi
 
-**Étudiants en charge du projet :** ,RUSSO Nicolas, VÉRET Salif
+**Étudiants en charge du projet :** JEANNOT Morgane, RUSSO Nicolas, VÉRET Salif
