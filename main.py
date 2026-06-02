@@ -19,7 +19,7 @@ def main():
     args = parser.parse_args()
 
     wrapper = PhysicellWrapper(config_file=args.config)
-    wrapper.optimise_and_run()
+    wrapper.optimize_and_run()
 
 
 if __name__ == "__main__":
