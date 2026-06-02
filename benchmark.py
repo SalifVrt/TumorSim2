@@ -1,6 +1,7 @@
 import time
 import os
 import xml.etree.ElementTree as ET
+import matplotlib.pyplot as plt
 from src.w_opti.wrapper import PhysicellWrapper
 
 def set_threads(config_file, n):
@@ -12,35 +13,61 @@ def set_threads(config_file, n):
         omp_threads.text = str(n)
         tree.write(config_file)
 
-def run_benchmark(config_file):
-    """runs benchmark to compare performance"""
-    print("--- starting benchmark ---")
-    
-    # 1. run without optimization (force 1 thread)
-    print("running with 1 thread (non-optimized)...")
-    set_threads(config_file, 1)
+def run_simulation(config_file, threads):
+    """runs a single simulation and returns duration"""
+    set_threads(config_file, threads)
     start_time = time.time()
     wrapper = PhysicellWrapper(config_file)
     wrapper.run()
-    duration_1 = time.time() - start_time
-    print(f"duration with 1 thread: {duration_1:.2f}s")
+    return time.time() - start_time
+
+def run_benchmark(config_file):
+    """runs benchmark for different thread counts and saves a plot"""
+    print("--- starting graphical benchmark ---")
     
-    # 2. run with optimization
-    print("\nrunning with optimization...")
-    start_time = time.time()
-    wrapper.optimize_and_run()
-    duration_opt = time.time() - start_time
-    print(f"duration with optimization: {duration_opt:.2f}s")
+    # testing different thread counts
+    thread_counts = [1, 2, 4, 8]
+    # filter to not exceed machine capacity
+    max_cores = os.cpu_count() or 1
+    thread_counts = [t for t in thread_counts if t <= max_cores]
+    if max_cores not in thread_counts:
+        thread_counts.append(max_cores)
     
-    # summary
-    if duration_opt > 0:
-        speedup = duration_1 / duration_opt
-        print(f"\n--- benchmark results ---")
-        print(f"speedup: {speedup:.2f}x")
-    else:
-        print("\n--- benchmark failed or too fast to measure ---")
+    durations = []
+    for t in thread_counts:
+        print(f"testing with {t} threads...")
+        d = run_simulation(config_file, t)
+        durations.append(d)
+        print(f"duration: {d:.2f}s")
+    
+    # calculate speedup
+    base_time = durations[0]
+    speedups = [base_time / d for d in durations]
+    
+    # generate plot
+    plt.figure(figsize=(10, 5))
+    
+    # plot 1: execution time
+    plt.subplot(1, 2, 1)
+    plt.bar([str(t) for t in thread_counts], durations, color='skyblue')
+    plt.xlabel('threads')
+    plt.ylabel('time (s)')
+    plt.title('execution time vs threads')
+    
+    # plot 2: speedup
+    plt.subplot(1, 2, 2)
+    plt.plot([str(t) for t in thread_counts], speedups, marker='o', color='green')
+    plt.axhline(y=1, color='red', linestyle='--')
+    plt.xlabel('threads')
+    plt.ylabel('speedup (x)')
+    plt.title('speedup vs threads')
+    
+    plt.tight_layout()
+    plt.savefig('benchmark_results.png')
+    print("\nbenchmark plot saved as 'benchmark_results.png'")
 
 if __name__ == "__main__":
+    # using spheroDvp for the test
     config = "projects/spheroDvp/config/PhysiCell_settings.xml"
     if os.path.exists(config):
         run_benchmark(config)
