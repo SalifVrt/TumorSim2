@@ -25,17 +25,14 @@ cd physicelltuce
 
 #### Sur Linux / macOS :
 ```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+make install
 ```
 
 #### Sur Windows :
 ```powershell
-python -m venv venv
-.\venv\Scripts\activate
-pip install -r requirements.txt
+make install
 ```
+*Note : Sur Windows, assurez-vous que `make` est dans votre PATH (souvent nommé `mingw32-make` ou `make`).*
 
 ### 3. Installation de PhysiCell Studio
 Lancez le script suivant pour installer l'interface graphique "Studio" de PhysiCell :
