@@ -5,7 +5,8 @@ ifeq ($(OS),Windows_NT)
 	SHELL := powershell.exe
     .SHELLFLAGS := -NoProfile -Command
 
-	HAS_CUDA := $(shell where.exe nvidia-smi 2>NUL)
+	HAS_CUDA := $(shell powershell -NoProfile -Command \
+        "if ((Get-PnpDevice -Class Display | Where-Object { $$_.FriendlyName -match 'NVIDIA' -and $$_.Status -eq 'OK' }) -and (Get-Command nvidia-smi -ErrorAction SilentlyContinue)) { 'yes' } else { '' }")
 	LAUNCH_RUN = $(VENV_PYTHON) studio\bin\studio.py -e projects\$(PROJ)\$(PROJ)$(EXE_EXT) -c projects\$(PROJ)\config\PhysiCell_settings.xml
 	RM := cmd /c rmdir /S /Q
 else
@@ -13,7 +14,7 @@ else
 	VENV_PYTHON = .venv/bin/python
 	VENV_PIP = .venv/bin/pip
 
-	HAS_CUDA := $(shell which nvidia-smi 2>/dev/null)
+    HAS_CUDA := $(shell command -v nvidia-smi > /dev/null 2>&1 && lspci 2>/dev/null | grep -i 'nvidia' && echo 'yes' || true)
 	LAUNCH_RUN = $(VENV_PYTHON) studio/bin/studio.py -e projects/$(PROJ)/$(PROJ)$(EXE_EXT) -c projects/$(PROJ)/config/PhysiCell_settings.xml
 	RM := rm -rf
 endif
@@ -31,28 +32,24 @@ install:
 	@echo "Mise à jour de pip..."
 	$(VENV_PYTHON) -m pip install --upgrade pip
 	@echo "Installation des dépendances..."
-	$(VENV_PIP) install -r requirements.txt
+	$(VENV_PIP) install -r requirements.txt -v
 
-ifneq ($(HAS_CUDA),)
-	@echo "👉 GPU Nvidia détecté ! Installation des packages CUDA..."
-	$(VENV_PIP) install nvidia-cudnn-cu12==8.9.4.25
+	@if [ -n "$(HAS_CUDA)" ]; then \
+		echo "👉 GPU Nvidia détecté ! Installation des packages CUDA..."; \
+		$(VENV_PIP) install nvidia-cudnn-cu12==8.9.4.25; \
+	else \
+		echo "ℹ️ Aucun GPU Nvidia détecté. Étape CUDA ignorée."; \
+	fi
 
-else
-	@echo "ℹ️ Aucun GPU Nvidia détecté (ou pilotes absents). Étape CUDA ignorée."
-
-endif
 	@echo ""
 	@echo "===================================================="
 	@echo "Installation terminée avec succès !"
-	@echo "Pour lancer les tests, tapez : make test"
 	@echo "===================================================="
 
 
 run:
 	@echo "Lancement de PhysiCell Studio pour le projet $(PROJ)..."
 	$(LAUNCH_RUN)
-	python studio/bin/studio.py -e projects/$(PROJ)/$(PROJ)$(EXE_EXT) -c projects/$(PROJ)/config/PhysiCell_settings.xml
-
 
 test:
 	@echo "Lancement de la suite de tests..."
