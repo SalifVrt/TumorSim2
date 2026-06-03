@@ -20,8 +20,8 @@ install:
 	$(VENV_PYTHON) -m pip install --upgrade pip
 	@echo "Installation des dépendances..."
 	$(VENV_PIP) install -r requirements.txt -v
-	@$$hw = Get-PnpDevice -Class Display | Where-Object { $$_.FriendlyName -match 'NVIDIA' -and $$_.Status -eq 'OK' }; $$smi = Get-Command nvidia-smi -ErrorAction SilentlyContinue; if ($$hw -and $$smi) { Write-Host 'GPU Nvidia detecte ! Installation des packages CUDA...'; & '$(VENV_PIP)' install -r requirements-cuda.txt -v; } else { Write-Host 'Aucun GPU Nvidia detecte. Etape CUDA ignoree.'; }
-
+	@$$hw = @(Get-PnpDevice -Class Display | Where-Object { $$_.FriendlyName -match 'NVIDIA' -and $$_.Status -eq 'OK' }); $$smi = (Get-Command nvidia-smi -ErrorAction SilentlyContinue) -or (Test-Path ($$env:windir + '\sysnative\nvidia-smi.exe')) -or (Test-Path ($$env:windir + '\System32\nvidia-smi.exe')); if ($$hw.Count -gt 0) { if ($$smi) { Write-Host 'GPU Nvidia et pilotes detectes ! Installation des packages CUDA...'; & '$(VENV_PIP)' install -r requirements-cuda.txt -v --force-reinstall torch; } else { Write-Host 'ATTENTION : GPU Nvidia detecte, mais les pilotes (nvidia-smi) sont introuvables. Installez-les pour l''acceleration GPU. Etape CUDA ignoree.' -ForegroundColor Yellow; } } else { Write-Host 'Aucun GPU Nvidia detecte. Etape CUDA ignoree.'; }
+	
 else
     EXE_EXT :=
 	VENV_PYTHON = .venv/bin/python
