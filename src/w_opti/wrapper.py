@@ -3,6 +3,8 @@
 import os
 import subprocess
 from .configurator import ConfiguratorFactory
+from src.run_parameter_sweep import main as run_sweep
+from src.analyze_sweep import analyze_sensitivity
 
 class PhysicellWrapper:
     def __init__(self, config_file: str):
@@ -61,3 +63,8 @@ class PhysicellWrapper:
         print("welcome to Physicell Wrapper!")
         self.optimize()
         self.run()
+
+    def run_parameter_sweep(self):
+        print("Starting Parameter sweep...")
+        run_sweep(self.config_file)
+        analyze_sensitivity()

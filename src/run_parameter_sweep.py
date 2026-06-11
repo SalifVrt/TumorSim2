@@ -75,12 +75,14 @@ def get_time_series(output_folder):
                 pass
     return series
 
-def main():
-    if not BASE_XML.exists():
-        print(f"Erreur : Le fichier {BASE_XML} est introuvable.")
+def main(config_file_path):
+    #target_xml = Path(config_file_path)
+    target_xml = BASE_XML #just for now
+    if not target_xml.exists():
+        print(f"Erreur : Le fichier {target_xml} est introuvable.")
         return
 
-    tree = ET.parse(BASE_XML)
+    tree = ET.parse(target_xml)
     root = tree.getroot()
 
     params_to_test = [
@@ -154,4 +156,4 @@ def main():
         print(f"\nTerminé ! Résultats sauvegardés dans {output_csv}")
 
 if __name__ == "__main__":
-    main()
+    main(BASE_XML)
