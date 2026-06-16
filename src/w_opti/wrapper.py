@@ -8,7 +8,10 @@ from src.analyze_sweep import analyze_sensitivity
 
 class PhysicellWrapper:
     def __init__(self, config_file: str):
-        self.config_file = config_file
+        if config_file is None:
+            self.config_file = "projects/spheroDvp/config/PhysiCell_settings.xml"
+        else:
+            self.config_file = config_file
 
     def optimize(self):
         """Perform hardware-based optimization on the config file"""

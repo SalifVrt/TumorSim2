@@ -1,4 +1,4 @@
-PROJ ?= spheroDvp
+ARGS ?= 
 
 all: run
 
@@ -10,7 +10,7 @@ ifeq ($(OS),Windows_NT)
     .SHELLFLAGS := -NoProfile -Command
 	HAS_CUDA := $(shell powershell -NoProfile -Command \
         "if ((Get-PnpDevice -Class Display | Where-Object { $$_.FriendlyName -match 'NVIDIA' -and $$_.Status -eq 'OK' }) -and (Get-Command nvidia-smi -ErrorAction SilentlyContinue)) { 'yes' } else { '' }")
-	LAUNCH_RUN = $(VENV_PYTHON) main.py -c projects\$(PROJ)\config\PhysiCell_settings.xml
+	LAUNCH_RUN = $(VENV_PYTHON) main.py $(ARGS)
 	RM := cmd /c rmdir /S /Q
 
 install:
@@ -27,7 +27,7 @@ else
 	VENV_PYTHON = .venv/bin/python
 	VENV_PIP = .venv/bin/pip
     HAS_CUDA := $(shell command -v nvidia-smi > /dev/null 2>&1 && lspci 2>/dev/null | grep -i 'nvidia' && echo 'yes' || true)
-	LAUNCH_RUN = $(VENV_PYTHON) main.py -c projects/$(PROJ)/config/PhysiCell_settings.xml
+	LAUNCH_RUN = $(VENV_PYTHON) main.py $(ARGS)
 	RM := rm -rf
 
 install:

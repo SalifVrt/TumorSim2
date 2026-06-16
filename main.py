@@ -4,7 +4,7 @@ import argparse
 from src.w_opti.wrapper import PhysicellWrapper
 
 def main():
-    #parsing pour détecter le fichier de configuration
+    #parsing to detect config file path
     parser = argparse.ArgumentParser(
         description="Dynamic wrapper for Physicell, optimization and auto-start."
     )
@@ -12,7 +12,7 @@ def main():
     parser.add_argument(
         '-c', '--config',
         type=str,
-        default='./config/Physicell_settings.xml',
+        default='projects/spheroDvp/config/PhysiCell_settings.xml',
         help="Configuration file path"
     )
 
