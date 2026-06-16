@@ -57,7 +57,7 @@ run:
 
 test:
 	@echo "Starting test suite..."
-	$(VENV_PYTHON) -m pytest tests/
+	$(VENV_PYTHON) -m pytest tests/ --junitxml=out/test-results.xml
 
 bench:
 	@echo "Starting benchmark..."
