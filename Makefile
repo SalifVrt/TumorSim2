@@ -14,13 +14,13 @@ ifeq ($(OS),Windows_NT)
 	RM := cmd /c rmdir /S /Q
 
 install:
-	@echo "Création de l'environnement virtuel..."
+	@echo "Creating virtual environment..."
 	python -m venv .venv
-	@echo "Mise à jour de pip..."
+	@echo "Updating pip..."
 	$(VENV_PYTHON) -m pip install --upgrade pip
-	@echo "Installation des dépendances..."
+	@echo "Installing dependencies..."
 	$(VENV_PIP) install -r requirements.txt -v
-	@$$hw = @(Get-PnpDevice -Class Display | Where-Object { $$_.FriendlyName -match 'NVIDIA' -and $$_.Status -eq 'OK' }); $$smi = (Get-Command nvidia-smi -ErrorAction SilentlyContinue) -or (Test-Path ($$env:windir + '\sysnative\nvidia-smi.exe')) -or (Test-Path ($$env:windir + '\System32\nvidia-smi.exe')); if ($$hw.Count -gt 0) { if ($$smi) { Write-Host 'GPU Nvidia et pilotes detectes ! Installation des packages CUDA...'; & '$(VENV_PIP)' install -r requirements-cuda.txt -v --force-reinstall torch; } else { Write-Host 'ATTENTION : GPU Nvidia detecte, mais les pilotes (nvidia-smi) sont introuvables. Installez-les pour l''acceleration GPU. Etape CUDA ignoree.' -ForegroundColor Yellow; } } else { Write-Host 'Aucun GPU Nvidia detecte. Etape CUDA ignoree.'; }
+	@$$hw = @(Get-PnpDevice -Class Display | Where-Object { $$_.FriendlyName -match 'NVIDIA' -and $$_.Status -eq 'OK' }); $$smi = (Get-Command nvidia-smi -ErrorAction SilentlyContinue) -or (Test-Path ($$env:windir + '\sysnative\nvidia-smi.exe')) -or (Test-Path ($$env:windir + '\System32\nvidia-smi.exe')); if ($$hw.Count -gt 0) { if ($$smi) { Write-Host 'Nvidia GPU detected ! Installing CUDA packages...'; & '$(VENV_PIP)' install -r requirements-cuda.txt -v --force-reinstall torch; } else { Write-Host 'WARNING : Nvidia GPU detected, but (nvidia-smi) drivers are not installed on the device. Install it for GPU acceleration. CUDA step ignored.' -ForegroundColor Yellow; } } else { Write-Host 'No Nvidia GPU detected. CUDA step ignored.'; }
 	
 else
     EXE_EXT :=
@@ -31,34 +31,37 @@ else
 	RM := rm -rf
 
 install:
-	@echo "Création de l'environnement virtuel..."
+	@echo "Creating virtual environment..."
 	python -m venv .venv
-	@echo "Mise à jour de pip..."
+	@echo "Updating pip..."
 	$(VENV_PYTHON) -m pip install --upgrade pip
-	@echo "Installation des dépendances..."
+	@echo "Installing dependencies..."
 	$(VENV_PIP) install -r requirements.txt -v
 	@if [ -n "$(HAS_CUDA)" ]; then \
-		echo "👉 GPU Nvidia détecté ! Installation des packages CUDA..."; \
+		echo "👉 Nvidia GPU detected ! Installing CUDA packages..."; \
 		$(VENV_PIP) install -r requirements-cuda.txt -v; \
 	else \
-		echo "ℹ️ Aucun GPU Nvidia détecté. Étape CUDA ignorée."; \
+		echo "ℹ️ No Nvidia GPU detected. CUDA step ignored."; \
 	fi
 	@echo ""
 	@echo "===================================================="
-	@echo "Installation terminée avec succès !"
+	@echo "Intall finished successfully !"
 	@echo "===================================================="
 
 endif
 
 
 run:
-	@echo "Lancement du wrapper Python pour le projet $(PROJ)..."
+	@echo "Starting wrapper for project $(PROJ)..."
 	$(LAUNCH_RUN)
 
 test:
-	@echo "Lancement de la suite de tests..."
+	@echo "Starting test suite..."
 	$(VENV_PYTHON) -m pytest tests/
 
+bench:
+	@echo "Starting benchmark..."
+	$(VENV_PYTHON) -m tests.benchmark
 
 clean:
 	$(RM) .venv
