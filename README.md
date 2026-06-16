@@ -159,7 +159,7 @@ See the [LICENSE](LICENSE) file for the full license text, or visit [https://www
 ## Bug Reports & Contact
 
 If you encounter a bug or have a question, please open an issue on the GitLab repository:  
-**[GitLab Issues](https://gitlab.univ-lorraine.fr/labos/cran/biosis/physicell/tumorsim2.git/-/issues)**
+**[GitLab Issues](https://gitlab.univ-lorraine.fr/labos/cran/biosis/physicell/tumorsim2/-/issues)**
 
 You can also reach the maintainer directly by email:  
 **[salif.veret@telecomnancy.eu](mailto:salif.veret@telecomnancy.eu)**

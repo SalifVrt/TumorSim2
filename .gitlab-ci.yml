@@ -1,0 +1,67 @@
+stages:
+  - build
+  - test
+  - bench
+
+#venv cache
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .venv/
+
+# ─── BUILD ────────────────────────────────────────────────────────────────────
+
+build:python:
+  stage: build
+  tags:
+    - linux
+  script:
+    - python -m venv .venv
+    - .venv/bin/pip install --upgrade pip
+    - .venv/bin/pip install -r requirements.txt
+  artifacts:
+    paths:
+      - .venv/
+    expire_in: 1 hour
+
+build:physicell:
+  stage: build
+  tags:
+    - linux
+  script:
+    - cd projects/spheroDvp
+    - make
+    - cd ../..
+
+
+# ─── TEST ─────────────────────────────────────────────────────────────────────
+
+test:unit:
+  stage: test
+  tags:
+    - linux
+  needs:
+    - build:python
+  script:
+    - make test
+  artifacts:
+    when: always
+    reports:
+      junit: out/test-results.xml
+    expire_in: 1 week
+
+# ─── BENCH (manual) ───────────────────────────────────────────────────────────
+
+bench:performance:
+  stage: bench
+  tags:
+    - linux
+  needs:
+    - build:python
+  when: manual
+  script:
+    - make bench
+  artifacts:
+    paths:
+      - out/benchmark_results.png
+    expire_in: 4 weeks
