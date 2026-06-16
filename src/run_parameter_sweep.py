@@ -7,6 +7,68 @@ import shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
 import sys
+import copy
+
+def get_sweep_parameters(xml_root: ET.Element, default_multipliers: list) -> list:
+    """
+    Parses the original XML tree and extracts metadata for parameters marked for sweeping.
+    """
+    params = []
+    # .//*[@sweep="true"] finds any element containing this specific attribute
+    sweep_elements = xml_root.findall('.//*[@sweep="true"]')
+    
+    for index, elem in enumerate(sweep_elements):
+        tag_name = elem.tag
+        try:
+            base_value = float(elem.text)
+        except (ValueError, TypeError):
+            print(f"⚠️ Skipped: The value of <{tag_name}> ({elem.text}) is not a valid number.")
+            continue
+            
+        # Detect custom multipliers if provided
+        if 'multipliers' in elem.attrib:
+            mult_str = elem.attrib['multipliers']
+            mults = [float(m.strip()) for m in mult_str.split(',')]
+        else:
+            mults = default_multipliers
+            
+        params.append({
+            'index': index,          # Essential to map back to the correct element in the deep copy
+            'tag': tag_name,         # Used for plot labels
+            'base_value': base_value,
+            'multipliers': mults
+        })
+        
+    return params
+
+
+def generate_clean_config(original_root: ET.Element, target_index: int, new_value: float, 
+                          max_time: float, save_folder: str, output_path: str):
+    """
+    Generates a clean XML copy for PhysiCell by injecting the new value and stripping custom attributes.
+    """
+    root_copy = copy.deepcopy(original_root)
+    
+    sweep_elements_copy = root_copy.findall('.//*[@sweep="true"]')
+    
+    target_elem = sweep_elements_copy[target_index]
+    target_elem.text = str(new_value)
+    
+    #rm custom attributes for physicell
+    for elem in sweep_elements_copy:
+        elem.attrib.pop('sweep', None)
+        elem.attrib.pop('multipliers', None)
+            
+    time_elem = root_copy.find('.//max_time')
+    if time_elem is not None:
+        time_elem.text = str(max_time)
+        
+    folder_elem = root_copy.find('.//folder')
+    if folder_elem is not None:
+        folder_elem.text = str(save_folder)
+        
+    tree = ET.ElementTree(root_copy)
+    tree.write(output_path)
 
 def setup_pymcds(root_dir: Path):
     """Adds pyMCDS to the system path based on the root directory."""
@@ -110,7 +172,7 @@ def main(config_file_path: str):
         print(f"Error: Configuration file {target_xml} not found.")
         return
 
-    # Dynamic path resolution based on config location
+    # Dynamic path resolution
     config_dir = target_xml.parent
     project_dir = config_dir.parent
     root_dir = project_dir.parent.parent
@@ -121,40 +183,34 @@ def main(config_file_path: str):
     tree = ET.parse(target_xml)
     root = tree.getroot()
 
-    # Parameters to test (Hardcoded for now as requested)
-    params_to_test = [
-        ("Aggressiveness (Onco Mean)", 'user_parameters/oncoprotein_mean'),
-        ("Heterogeneity (Onco SD)", 'user_parameters/oncoprotein_sd'),
-        ("Initial Radius", 'user_parameters/tumor_radius'),
-        ("Adhesion (Strength)", "cell_definitions/cell_definition[@name='cancer cell']/phenotype/mechanics/cell_cell_adhesion_strength"),
-        ("Adhesion (Distance)", "cell_definitions/cell_definition[@name='cancer cell']/phenotype/mechanics/relative_maximum_adhesion_distance"),
-        ("Repulsion (Pressure)", "cell_definitions/cell_definition[@name='cancer cell']/phenotype/mechanics/cell_cell_repulsion_strength"),
-        ("Oxygen Consumption", "cell_definitions/cell_definition[@name='cancer cell']/phenotype/secretion/substrate[@name='oxygen']/uptake_rate"),
-        ("Base Cycle Speed", "cell_definitions/cell_definition[@name='cancer cell']/phenotype/cycle/phase_transition_rates/rate"),
-        ("Death Rate", "cell_definitions/cell_definition[@name='cancer cell']/phenotype/death/model[@name='apoptosis']/death_rate"),
-    ]
+    default_multipliers = [0.5, 0.75, 1.0, 1.5, 2.0]
+    
+    time_elem = root.find('.//max_time')
+    max_time = float(time_elem.text) if time_elem is not None else (60 * 48)
 
-    multipliers = [1.0, 1.5]
-    max_time = 60 * 2
+    params_to_test = get_sweep_parameters(root, default_multipliers)
+
+    if not params_to_test:
+        print("Error: No parameters marked with sweep=\"true\" found in the XML file.")
+        return
+
     all_time_series = []
-
     clean_previous_simulations(project_dir)
 
-    print(f"Starting Global Sensitivity Analysis ({len(params_to_test) * len(multipliers)} simulations)")
+    print(f"Starting Dynamic Global Sensitivity Analysis on project: {project_dir.name}")
+    print(f"Detected {len(params_to_test)} parameters to analyze.")
 
-    for label, xpath in params_to_test:
-        base_val = get_current_value(root, xpath)
-        if base_val is None:
-            print(f"Skipping {label}: XPath not found.")
-            continue
+    for p in params_to_test:
+        label = p['tag']
+        base_val = p['base_value']
+        target_index = p['index']
 
         print(f"\n=== Parameter: {label} (Base: {base_val}) ===")
-        for m in multipliers:
-            new_val = round(base_val * m, 6) if isinstance(base_val, (int, float)) else base_val
+        
+        for m in p['multipliers']:
+            new_val = round(base_val * m, 6)
             
-            param_short = label.split(' ')[0]
-            run_id = f"{param_short}_x{m}"
-            
+            run_id = f"{label}_x{m}"
             out_dir = project_dir / f"output_{run_id}"
             temp_xml = project_dir / f"config_{run_id}.xml"
 
@@ -163,11 +219,14 @@ def main(config_file_path: str):
 
             print(f"  > Testing x{m} (Value: {new_val})...", end='', flush=True)
 
-            # Revert to fresh root to avoid accumulating changes
-            fresh_root = ET.fromstring(ET.tostring(root))
-            update_xml(fresh_root, 
-                       {xpath: new_val, 'overall/max_time': max_time, 'save/folder': f"output_{run_id}"}, 
-                       temp_xml)
+            generate_clean_config(
+                original_root=root,
+                target_index=target_index,
+                new_value=new_val,
+                max_time=max_time,
+                save_folder=f"output_{run_id}",
+                output_path=str(temp_xml)
+            )
 
             if run_simulation(executable, temp_xml, project_dir):
                 series = get_time_series(str(out_dir))
