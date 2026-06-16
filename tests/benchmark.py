@@ -63,8 +63,8 @@ def run_benchmark(config_file):
     plt.title('speedup vs threads')
     
     plt.tight_layout()
-    plt.savefig('benchmark_results.png')
-    print("\nbenchmark plot saved as 'benchmark_results.png'")
+    plt.savefig('out/benchmark_results.png')
+    print("\nbenchmark plot saved as 'out/benchmark_results.png'")
 
 if __name__ == "__main__":
     # using spheroDvp for the test
