@@ -1,0 +1,32 @@
+physicell optimization wrapper - usage guide
+
+overview:
+this tool automates hardware optimization and execution for physicell simulations.
+it uses the factory pattern to select the best optimization strategy (currently cpu/openmp).
+
+installation:
+1. ensure you have python 3 installed.
+2. install dependencies: pip install pytest matplotlib.
+3. place the tool in your physicell project root.
+
+how to run:
+to run a simulation with automatic optimization:
+python3 main.py --config path/to/your/PhysiCell_settings.xml
+
+command line arguments:
+-c, --config : path to the xml configuration file (default: ./config/PhysiCell_settings.xml)
+
+testing:
+to run unit tests and ensure everything is working:
+PYTHONPATH=. pytest tests/test_opti.py
+
+benchmarking:
+to compare performance with different thread counts:
+PYTHONPATH=. python3 benchmark.py
+this will generate a 'benchmark_results.png' graph.
+
+architecture:
+- main.py: entry point.
+- src/w_opti/wrapper.py: facade for optimization and execution.
+- src/w_opti/configurator.py: abstract strategy and factory logic.
+- src/w_opti/configs.py: concrete cpu optimization implementation.
