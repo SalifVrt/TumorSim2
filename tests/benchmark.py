@@ -2,6 +2,7 @@ import time
 import os
 import xml.etree.ElementTree as ET
 import matplotlib.pyplot as plt
+import argparse
 from src.w_opti.wrapper import PhysicellWrapper
 
 def set_threads(config_file, n):
@@ -67,9 +68,17 @@ def run_benchmark(config_file):
     print("\nbenchmark plot saved as 'out/benchmark_results.png'")
 
 if __name__ == "__main__":
-    # using spheroDvp for the test
-    config = "projects/spheroDvp/config/PhysiCell_settings.xml"
-    if os.path.exists(config):
-        run_benchmark(config)
+    # using specified config file, default is spherodvp
+    parser = argparse.ArgumentParser(description="Run PhysiCell benchmark.")
+    parser.add_argument(
+        "-c", "--config", 
+        type=str, 
+        default="projects/spheroDvp/config/PhysiCell_settings.xml",
+        help="Path to the PhysiCell XML configuration file"
+    )
+    args = parser.parse_args()
+
+    if os.path.exists(args.config):
+        run_benchmark(args.config)
     else:
-        print(f"error: config file not found at {config}")
+        print(f"error: config file not found at {args.config}")

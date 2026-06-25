@@ -61,7 +61,7 @@ test:
 
 bench:
 	@echo "Starting benchmark..."
-	$(VENV_PYTHON) -m tests.benchmark
+	$(VENV_PYTHON) -m tests.benchmark -c "$(CONFIG)"
 
 clean:
 	$(RM) .venv

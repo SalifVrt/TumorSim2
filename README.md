@@ -131,8 +131,9 @@ make test
 ### Running a performance benchmark
 To compare simulation efficiency across different numbers of CPU cores:
 ```bash
-make bench
+make bench CONFIG="<path-to-config-file>"
 ```
+The default configuration file (if no path is specified) is the spheroDvp project one.
 Results will be saved to `out/benchmark_results.png`.
 
 ---
