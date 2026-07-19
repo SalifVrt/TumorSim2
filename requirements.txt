@@ -67,7 +67,6 @@ sbi>=0.22.0
 scikit-learn>=1.5.0
 scipy>=1.13.1
 seaborn>=0.13.2
-shutils
 simulariumio>=1.11.0
 six>=1.16.0
 stack-data>=0.6.3
